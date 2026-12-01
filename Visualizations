@@ -1,0 +1,531 @@
+#Chapter 2 
+#Question 8
+import pandas as pd
+import matplotlib.pyplot as plt
+from matplotlib.pyplot import subplots
+
+#(a)
+college= pd.read_csv(r'/Users/nicolesandoval/Desktop/College.csv')
+
+#(b)
+college2 = pd.read_csv(r'/Users/nicolesandoval/Desktop/College.csv', index_col=0)
+college3 = college.rename({'Unnamed: 0': 'College'},
+axis=1)
+college3 = college3.set_index('College')
+college = college3
+
+#(c)
+description=college.describe()
+description
+
+#(d)
+scatterplot_matrix= pd.plotting.scatter_matrix(college[['Top10perc', 'Apps', 'Enroll']],
+                                       figsize=(8,8))
+scatterplot_matrix
+
+#(e)
+fig, ax=subplots(figsize=(8,8))
+college_boxplot= college.boxplot('Outstate',by='Private',ax=ax)
+
+plt.title('')
+plt.suptitle('')
+plt.xlabel('Private')
+plt.ylabel('Out of State')
+
+#(f)
+college['Elite'] = pd.cut(college['Top10perc'],
+[0,50,100],
+labels=['No', 'Yes'])
+
+count=college['Elite'].value_counts()
+count
+
+fig, ax=subplots(figsize=(8,8))
+college_boxplot2= college.boxplot('Outstate',by='Elite',ax=ax)
+
+plt.title('')
+plt.suptitle('')
+plt.xlabel('Elite')
+plt.ylabel('Out of State')
+
+#(g)
+fig, ax=subplots(2,2,figsize=(8,8))
+college.hist('Apps',color='blue',bins=12,ax=ax[0,0])
+college.hist('Accept',color='red',bins=20,ax=ax[0,1])
+college.hist('Enroll',color='green',bins=15,ax=ax[1,0])
+college.hist('F.Undergrad',color='purple',bins=10,ax=ax[1,1])
+
+
+#(h)
+fig, ax=subplots(figsize=(8,8))
+college_boxplot3= college.boxplot('F.Undergrad',by='Private',ax=ax)
+fig, ax=subplots(figsize=(8,8))
+college_boxplot4= college.boxplot('P.Undergrad',by='Private',ax=ax)
+
+#There are more full time undergraduates in non-private institutions
+#There is also more part-time undergraduates in non-private insitutions
+
+count2= college['Private'].value_counts()
+#The dataset contains a lot more private insitutions than public institutions
+
+#More observations from previous plots:
+#There is a strong positive correlation between applications & enrollement
+#Out of state attendance is higher in private institutions
+#A higher amount of elite students attended schools out of state. 
+
+
+#Question 9 
+Auto=pd.read_csv(r'/Users/nicolesandoval/Desktop/Auto_Names.csv',na_values='?')
+Auto=Auto.dropna()
+y=Auto.columns
+y
+
+
+#(a)
+#The quantitative variables are cylinders, displacement, horsepower,weight, acceleration,
+#model year, origin & mpg. 
+
+#The only qualitative variable is name. 
+
+#(b)
+all_columns= ['mpg','cylinders','displacement','horsepower','weight',
+              'acceleration','year','origin']
+
+
+ranges1=Auto[all_columns].agg(['min','max'])
+ranges1
+
+
+#(c)
+meanandsd1=Auto[all_columns].agg(['mean','std'])
+meanandsd1
+
+#(d)
+sub_Auto= Auto.drop(Auto.index[9:85])
+ranges2=sub_Auto[all_columns].agg(['min','max'])
+ranges2
+
+meanandsd2=sub_Auto[all_columns].agg(['mean','std'])
+meanandsd2
+
+#(e)
+scatterplot_matrix3= pd.plotting.scatter_matrix(Auto[all_columns],
+                                                figsize=(8,8))
+scatterplot_matrix3
+
+fig,ax=subplots(figsize=(8,8))
+ax.scatter(Auto['horsepower'],Auto['displacement'])
+#There is a strong positive correlation between horsepower and displacement
+
+fig,ax=subplots(figsize=(8,8))
+ax.scatter(Auto['horsepower'],Auto['mpg'])
+#There is a strong negative correlation between horsepower and mpg.
+
+fig,ax=subplots(figsize=(8,8))
+ax.scatter(Auto['weight'],Auto['mpg'])
+#There is a strong negative correlation between these two. 
+
+fig,ax=subplots(figsize=(8,8))
+ax.scatter(Auto['weight'],Auto['displacement'])
+#There is a strong positive correlation between these two.
+
+#(f)
+#Yes, other variables that have a strong correlation will be useful in 
+#the prediction of mpg. For example, according to the scatterplot matrix, 
+#displacement, horsepower and weight are highly correlated to mpg. 
+
+#Question 10
+
+#(a)
+Boston = pd.read_csv(r'/Users/nicolesandoval/Desktop/Boston.csv')
+
+#(b)
+
+#There are 506 rows and 13 data columns. There is one unnamed column 
+#that functions as in index in the csv file.
+#The rows are observations and the columns are variables.
+
+
+#(c)
+Boston_columns1= ['crim','zn','indus','chas','nox','rm','age','dis','rad','tax','ptratio','lstat','medv']
+scatterplot_matrix4= pd.plotting.scatter_matrix(Boston[Boston_columns1],
+                                                figsize=(8,8))
+scatterplot_matrix4
+
+
+fig,ax=subplots(figsize=(8,8))
+ax.scatter(Boston['crim'],Boston['medv'])
+#Not a significant correlation
+
+fig,ax=subplots(figsize=(8,8))
+ax.scatter(Boston['nox'],Boston['lstat'])
+#appears to be a positive correlation
+
+fig,ax=subplots(figsize=(8,8))
+ax.scatter(Boston['rm'],Boston['lstat'])
+#Appears to be a negative correlation
+
+fig,ax=subplots(figsize=(8,8))
+ax.scatter(Boston['rm'],Boston['medv'])
+#There is a positive correlation. 
+
+#(d)
+corr_matrix=Boston.corr()
+x=corr_matrix['crim']
+x
+#according to the scatterplot matrix and correlation matrix, there does not seem to be a strong correlation, positive or 
+#negative, with capita crime rate and any other predictior. 
+
+#(e)
+Boston_columns2= ['crim','tax','ptratio']
+stats=Boston[Boston_columns2].agg(['min','max'])
+stats
+
+crim_range= Boston['crim'].max()-Boston['crim'].min()
+crim_range
+#88.97
+
+tax_range= Boston['tax'].max()-Boston['tax'].min()
+tax_range
+#524
+
+ptratio_range=Boston['ptratio'].max()-Boston['ptratio'].min()
+ptratio_range
+#9.4
+
+
+#(f)
+homes= Boston['chas'].sum()
+homes
+#35 homes bound the Charles River
+
+#(g)
+stats_w_median= Boston['ptratio'].describe() 
+#The mean is 18.46.
+
+#(h)
+min_medv= Boston['medv'].min()
+#subburbs that match
+low_sub= Boston[Boston['medv']==min_medv]
+#Only two subburbs have the lowest median value
+#Their capita crime rate differs significantly while every other predictor is similar. 
+
+
+#(i)
+more_than_7 = Boston[Boston['rm']>7]
+sum_of_7=len(more_than_7)
+#64 suburbs have more than 7 rooms per dwelling.
+
+more_than_8 = Boston[Boston['rm']>8]
+sum_of_8=len(more_than_8)
+#13 suburbs have more than 8 rooms per dwelling. 
+
+#Chapter 5
+#Question 5
+
+
+import numpy as np
+import pandas as pd
+from matplotlib.pyplot import subplots
+import statsmodels.api as sm
+import ISLP
+from ISLP import load_data
+from ISLP.models import (ModelSpec as MS,
+summarize)
+from ISLP import confusion_table
+from ISLP.models import contrast
+from sklearn.discriminant_analysis import \
+(LinearDiscriminantAnalysis as LDA,
+QuadraticDiscriminantAnalysis as QDA)
+from sklearn.naive_bayes import GaussianNB
+from sklearn.neighbors import KNeighborsClassifier
+from sklearn.preprocessing import StandardScaler
+from sklearn.model_selection import train_test_split
+from sklearn.linear_model import LogisticRegression
+
+np.random.seed(7374)
+
+Default= pd.read_csv(r'/Users/nicolesandoval/Desktop/Default.csv')
+
+#(a) Fit a logistic regression 
+allvars= Default.columns.drop(['student','default'])
+design = MS(allvars)
+X = design.fit_transform(Default)
+y = Default.default == 'Yes'
+glm = sm.GLM(y,X,
+family=sm.families.Binomial())
+results = glm.fit()
+summary=summarize(results)
+summary
+
+probs = results.predict()
+probs[:10]
+
+labels = np.array(['No']*10000)
+labels[probs >0.5] = "Yes"
+accuracy= confusion_table(labels, Default.default)
+
+#(b) validation set approach 
+from functools import partial
+from sklearn.model_selection import \
+(cross_validate,
+KFold,
+ShuffleSplit)
+from sklearn.base import clone
+from ISLP.models import sklearn_sm
+
+Default_train, Default_valid = train_test_split(Default,
+test_size=5000,
+random_state=0)
+
+hp_mm = MS(['income','balance'])
+X_train = hp_mm.fit_transform(Default_train)
+y_train= (Default_train['default'] == 'Yes').astype(int)
+glm= sm.GLM(y_train, X_train,family=sm.families.Binomial())
+results = glm.fit()
+
+X_valid= hp_mm.transform(Default_valid)
+y_valid = (Default_valid['default'] == 'Yes').astype(int)
+valid_pred = results.predict(X_valid)
+pred_labels= (valid_pred > 0.5).astype(int)
+validation_error = np.mean(pred_labels != y_valid)
+
+#(c)
+#1
+Default_train, Default_valid = train_test_split(Default,
+test_size=3000,
+random_state=0)
+
+hp_mm = MS(['income','balance'])
+X_train= hp_mm.fit_transform(Default_train)
+y_train = (Default_train['default'] == 'Yes').astype(int)
+glm= sm.GLM(y_train, X_train,family=sm.families.Binomial())
+results= glm.fit()
+
+X_valid= hp_mm.transform(Default_valid)
+y_valid = (Default_valid['default'] == 'Yes').astype(int)
+valid_pred= results.predict(X_valid)
+pred_labels = (valid_pred > 0.5).astype(int)
+validation_error1= np.mean(pred_labels != y_valid)
+
+#2
+Default_train, Default_valid = train_test_split(Default,
+test_size=8000,
+random_state=0)
+
+hp_mm = MS(['income','balance'])
+X_train= hp_mm.fit_transform(Default_train)
+y_train = (Default_train['default'] == 'Yes').astype(int)
+glm= sm.GLM(y_train, X_train,family=sm.families.Binomial())
+results= glm.fit()
+
+X_valid = hp_mm.transform(Default_valid)
+y_valid= (Default_valid['default'] == 'Yes').astype(int)
+valid_pred = results.predict(X_valid)
+pred_labels= (valid_pred > 0.5).astype(int)
+validation_error2 = np.mean(pred_labels != y_valid)
+
+#3
+Default_train, Default_valid = train_test_split(Default,
+test_size=9000,
+random_state=0)
+
+hp_mm = MS(['income','balance'])
+X_train= hp_mm.fit_transform(Default_train)
+y_train = (Default_train['default'] == 'Yes').astype(int)
+glm= sm.GLM(y_train, X_train,family=sm.families.Binomial())
+results= glm.fit()
+
+X_valid = hp_mm.transform(Default_valid)
+y_valid= (Default_valid['default'] == 'Yes').astype(int)
+valid_pred = results.predict(X_valid)
+pred_labels= (valid_pred > 0.5).astype(int)
+validation_error3 = np.mean(pred_labels != y_valid)
+
+#The validation error does not change significantly as I split the data
+#differently
+
+#(d)
+
+Default['student']=(Default['student']=='Yes').astype(int)
+
+Default_train, Default_valid = train_test_split(Default,
+test_size=5000,
+random_state=0)
+
+
+hp_mm= MS(['income','balance','student'])
+X_train = hp_mm.fit_transform(Default_train)
+y_train= (Default_train['default'] == 'Yes').astype(int)
+glm= sm.GLM(y_train, X_train,family=sm.families.Binomial())
+results = glm.fit()
+
+X_valid = hp_mm.transform(Default_valid)
+y_valid= (Default_valid['default'] == 'Yes').astype(int)
+valid_pred = results.predict(X_valid)
+pred_labels= (valid_pred > 0.5).astype(int)
+validation_error4 = np.mean(pred_labels != y_valid)
+#The validation error increased which suggests adding student did
+#not improve the model 
+
+
+#Chapter 4
+#Question 13
+#(A)
+
+Weekly_data= pd.read_csv(r'/Users/nicolesandoval/Desktop/Weekly.csv')
+Summary_weekly= Weekly_data.describe()
+scatter_plot_weekly = pd.plotting.scatter_matrix(Weekly_data[['Lag1','Lag2','Lag3','Lag4','Lag5','Volume']], 
+                                                 figsize=(8,8))
+
+fig, ax=subplots(figsize=(8,8))
+weekly_boxplot1= Weekly_data.boxplot('Lag1',by='Direction',ax=ax)
+
+
+fig, ax=subplots(figsize=(8,8))
+weekly_boxplot2= Weekly_data.boxplot('Lag2',by='Direction',ax=ax)
+
+
+fig, ax=subplots(figsize=(8,8))
+weekly_boxplot3= Weekly_data.boxplot('Lag3',by='Direction',ax=ax)
+
+fig, ax=subplots(figsize=(8,8))
+weekly_boxplot4= Weekly_data.boxplot('Lag4',by='Direction',ax=ax)
+
+fig, ax=subplots(figsize=(8,8))
+weekly_boxplot5= Weekly_data.boxplot('Lag5',by='Direction',ax=ax)
+
+#The boxplots are all similar to one another.
+#The scatterplots do not show any strong correlation. 
+
+#(b) fiiting a logistic regression 
+allvars2 = Weekly_data.columns.drop(['Year','Today','Direction'])
+design = MS(allvars2)
+X = design.fit_transform(Weekly_data)
+Y = Weekly_data.Direction == 'Up'
+glm = sm.GLM(Y,X,family=sm.families.Binomial())
+results_weekly= glm.fit()
+sum_results_weekly=summarize(results_weekly)
+
+#The intercept and Lag2 appear to be statistically significant predictors.
+
+#(c)
+probs = results_weekly.predict()
+probs[:10]
+labels = np.array(['Down']*1089)
+labels[probs >0.5] = "Up"
+
+ct_weekly_accuracy= confusion_table(labels, Weekly_data.Direction)
+#The model does not accurately predict 478 observations. 
+accuracy1= (54+557)/(54+557+48+430)
+
+
+#(d)
+design2 = MS(['Lag2'])
+X = design2.fit_transform(Weekly_data)
+Y = Weekly_data.Direction == 'Up'
+train=(Weekly_data.Year <2008)
+weekly_train= Weekly_data.loc[train]
+weekly_test= Weekly_data.loc[~train]
+
+weekly_train
+weekly_test
+
+X_train, X_test= X.loc[train],X.loc[~train]
+
+Y_train, Y_test= Y.loc[train],Y.loc[~train]
+
+glm_train= sm.GLM(Y_train,
+                  X_train,
+                  family=sm.families.Binomial())
+results_altered_years=glm_train.fit()
+summarize(results_altered_years)
+
+probs_altered= results_altered_years.predict(exog=X_test)
+probs_altered
+
+D= Weekly_data.Direction
+L_train, L_test= D.loc[train], D.loc[~train]
+L_test
+L_test.shape
+labels_altered=np.array(['Down']*len(probs_altered))
+labels_altered[probs_altered>0.5]="Up"
+altered_confusion_t=confusion_table(labels_altered,L_test)
+
+accuracy= (79+7)/(7+5+65+79)
+
+precision=(79)/(79+5)
+
+recall= 79/(79+65)
+
+F1= 2*((precision*recall)/(precision+recall))
+
+#Question 14
+#(a)
+auto_dataset2 = Auto=pd.read_csv(r'/Users/nicolesandoval/Desktop/Auto_Names.csv',na_values='?')
+auto_dataset2=auto_dataset2.dropna()
+median_mpg= auto_dataset2['mpg'].median()
+auto_dataset2['mpg01']= (auto_dataset2['mpg']>median_mpg).astype(int)
+
+#(b)
+#scatterplot matrix 
+all_var_auto= ['mpg','cylinders','displacement','horsepower','weight','acceleration',
+               'year','origin','mpg01']
+scatterplot_auto= pd.plotting.scatter_matrix(auto_dataset2[all_var_auto],figsize=(8,8))
+
+corr_autoset2=auto_dataset2.drop(columns=['name'])
+auto_dataset2['horsepower']=pd.to_numeric(auto_dataset2['horsepower'])
+corr_matrix_auto=corr_autoset2.corr()
+association_w_mpg01=corr_matrix_auto['mpg01']
+
+#According to the correlation matrix, cylinders, displacement, horsepower, and weight
+#all strongly & negatively correlated. 
+
+
+#(c)
+x=auto_dataset2[['mpg','cylinders','displacement','horsepower','weight','acceleration',
+               'year','origin']]
+y_a=auto_dataset2['mpg01']
+
+x_train_auto, x_test_auto, y_train_auto, y_test_auto = train_test_split(
+ x, y_a, test_size=0.5, random_state=32)
+
+
+#(f)
+x_train_auto2=x_train_auto[['cylinders','displacement','horsepower','weight']]
+x_test_auto2=x_test_auto[['cylinders','displacement','horsepower','weight']]
+
+y_train_auto2= y_train_auto
+y_test_auto2=y_test_auto
+
+glm_train_auto = sm.GLM(y_train_auto2, x_train_auto2, family=sm.families.Binomial()) 
+results = glm_train_auto.fit() 
+probs_auto = results.predict(exog=x_test_auto2)
+
+labels_pred_auto=(probs_auto>0.5).astype(int)
+
+test_accuracy=np.mean(labels_pred_auto == y_test_auto2)
+test_eror= np.mean(labels_pred_auto != y_test_auto2)
+#overall, low test error 
+
+#Question 16
+#running a logistic regression on boston data set
+
+
+Boston2 = pd.read_csv(r'/Users/nicolesandoval/Desktop/Boston.csv')
+median_crim= Boston2['crim'].median()
+Boston2['crimmed']= (Boston2['crim']>median_mpg).astype(int)
+
+x_boston=Boston2[['crim','indus','nox','age']]
+y_boston=Boston2['crimmed']
+x_train_boston, x_test_boston, y_train_boston, y_test_boston = train_test_split(
+x_boston, y_boston, test_size=0.4, random_state=32)
+
+glm_train_boston = sm.GLM(y_train_boston, x_train_boston, family=sm.families.Binomial()) 
+results = glm_train_boston.fit() 
+probs_boston = results.predict(exog=x_test_boston)  
+
+labels_pred_boston=(probs_boston>0.5).astype(int)
+
+test_accuracy_boston=np.mean(labels_pred_boston == y_test_boston)
+test_eror_boston= np.mean(labels_pred_boston != y_test_boston)
